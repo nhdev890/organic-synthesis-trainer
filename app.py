@@ -6,10 +6,13 @@ This file only deals with the screen. All the logic (graph, BFS, quiz
 marking) is in the `trainer` package, which is what the tests check.
 """
 
+import altair as alt
+import pandas as pd
 import streamlit as st
 
 from trainer.data_loader import build_graph, load_data, node_names, reactions_by_id
 from trainer.mastery import MAX_BOX, choose_reaction, get_record, is_weak, new_progress, record_answer
+from trainer.progress_report import overall_mastery, reaction_rows, type_rows
 from trainer.quiz import QUESTION_PARTS, is_fully_correct, make_question, mark_question
 from trainer.route_finder import describe_route, find_shortest_routes
 from trainer.route_quiz import (
@@ -48,6 +51,7 @@ NAMES = node_names(DATA)
 REACTIONS = reactions_by_id(DATA)
 REAGENT_OPTIONS = all_reagent_options(DATA["reactions"])
 NODE_IDS = sorted(NAMES, key=lambda node_id: NAMES[node_id])
+BAR_COLOUR = "#2a6f97"  # one colour: each chart shows a single measure
 
 
 def show_reaction(reaction):
@@ -160,6 +164,20 @@ def route_finder_tab():
         with st.expander(f"Route {number}: {describe_route(route, start, NAMES)}", expanded=number == 1):
             for reaction in route:
                 show_reaction(reaction)
+
+
+def extra_reactions_section():
+    """List the polymerisation reactions that are not part of the route graph."""
+    with st.expander("Polymerisation (not part of the route finder)"):
+        st.caption("These join many molecules into a chain, so they aren't one-step conversions.")
+        for reaction in DATA["extra_reactions"]:
+            reactants = " + ".join(reaction["reactants"])
+            st.markdown(
+                f"**{reaction['name']}**: {reactants} → {reaction['product']}  \n"
+                f"{reaction['reaction_type']} · spec {reaction['spec_ref']}"
+            )
+            if reaction.get("notes"):
+                st.caption(reaction["notes"])
 
 
 # ---- Single-step quiz -------------------------------------------------------
@@ -326,6 +344,56 @@ def show_route_summary(question):
     st.button("Next route question", on_click=new_route_question, type="primary")
 
 
+# ---- Progress ---------------------------------------------------------------
+
+def bar_chart(rows, value, label, axis_title, domain, tooltip):
+    """Return a horizontal bar chart, keeping the rows in the order given."""
+    height = 26 * len(rows)
+    return (
+        alt.Chart(pd.DataFrame(rows))
+        .mark_bar(color=BAR_COLOUR, cornerRadiusEnd=4, height={"band": 0.7})
+        .encode(
+            x=alt.X(f"{value}:Q", title=axis_title, scale=alt.Scale(domain=domain),
+                    axis=alt.Axis(tickCount=5, gridColor="#eeeeee")),
+            # labelLimit stops long names being cut off; sort=None keeps our order.
+            y=alt.Y(f"{label}:N", sort=None, title=None,
+                    axis=alt.Axis(labelLimit=320, labelOverlap=False, grid=False)),
+            tooltip=tooltip,
+        )
+        .properties(height=height)
+    )
+
+
+def progress_tab():
+    st.subheader("Progress")
+    progress = st.session_state.progress
+    rows = reaction_rows(DATA, progress)
+    weak = sum(row["Weak"] for row in rows)
+
+    first, second, third = st.columns(3)
+    first.metric("Overall mastery", f"{overall_mastery(DATA, progress)}%")
+    second.metric("Answers given", progress["questions_answered"])
+    third.metric("Weak reactions", f"{weak} of {len(rows)}")
+
+    st.markdown("**Mastery by reaction type** (weakest at the top)")
+    types = type_rows(DATA, progress)
+    st.altair_chart(
+        bar_chart(types, "Average mastery (%)", "Type", "Average mastery (%)", [0, 100],
+                  ["Type", "Average mastery (%)", "Reactions"]),
+        width="stretch",
+    )
+
+    st.markdown("**Mastery by reaction** (weakest at the top)")
+    st.caption(f"Box 1 = just learned or got wrong, box {MAX_BOX} = mastered. Boxes 1 and 2 count as weak.")
+    st.altair_chart(
+        bar_chart(rows, "Box", "Reaction", "Leitner box", [0, MAX_BOX],
+                  ["Reaction", "Type", "Box", "Right", "Wrong"]),
+        width="stretch",
+    )
+    with st.expander("Show as a table"):
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+
+
 # ---- Page layout ------------------------------------------------------------
 
 start_progress()
@@ -333,13 +401,18 @@ start_progress()
 st.title("Organic Synthesis Trainer")
 st.caption("AQA A-level Chemistry (7405) organic synthesis routes")
 
-finder, step_quiz, route_quiz = st.tabs(["Route finder", "Single-step quiz", "Route quiz"])
+finder, step_quiz, route_quiz, progress_view = st.tabs(
+    ["Route finder", "Single-step quiz", "Route quiz", "Progress"]
+)
 with finder:
     route_finder_tab()
+    extra_reactions_section()
 with step_quiz:
     single_step_tab()
 with route_quiz:
     route_quiz_tab()
+with progress_view:
+    progress_tab()
 
 # The sidebar is drawn last so its numbers include the answer just given.
 progress_sidebar()

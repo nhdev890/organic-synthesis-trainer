@@ -1,2 +1,2 @@
 # Packages the app needs to run (Streamlit Community Cloud installs these).
-streamlit>=1.40
+streamlit>=1.50
