@@ -12,6 +12,12 @@ from trainer.data_loader import build_graph, load_data, node_names, reactions_by
 from trainer.mastery import MAX_BOX, choose_reaction, get_record, is_weak, new_progress, record_answer
 from trainer.quiz import QUESTION_PARTS, is_fully_correct, make_question, mark_question
 from trainer.route_finder import describe_route, find_shortest_routes
+from trainer.route_quiz import (
+    all_reagent_options,
+    all_route_pairs,
+    choose_route_question,
+    mark_route_step,
+)
 from trainer.storage import (
     auto_save_path,
     load_progress_file,
@@ -30,10 +36,17 @@ def get_data():
     return load_data()
 
 
+@st.cache_data
+def get_route_pairs():
+    """Work out every possible route question once (runs BFS for every pair)."""
+    return all_route_pairs(build_graph(get_data()))
+
+
 DATA = get_data()
 GRAPH = build_graph(DATA)
 NAMES = node_names(DATA)
 REACTIONS = reactions_by_id(DATA)
+REAGENT_OPTIONS = all_reagent_options(DATA["reactions"])
 NODE_IDS = sorted(NAMES, key=lambda node_id: NAMES[node_id])
 
 
@@ -124,8 +137,13 @@ def progress_sidebar():
 def route_finder_tab():
     st.subheader("Find a route")
     left, right = st.columns(2)
-    start = left.selectbox("Start", NODE_IDS, format_func=NAMES.get, key="finder_start")
-    target = right.selectbox("Target", NODE_IDS, index=1, format_func=NAMES.get, key="finder_target")
+    # Start on an example that has a route, so the tab isn't empty.
+    start = left.selectbox(
+        "Start", NODE_IDS, index=NODE_IDS.index("alkene"), format_func=NAMES.get, key="finder_start",
+    )
+    target = right.selectbox(
+        "Target", NODE_IDS, index=NODE_IDS.index("ketone"), format_func=NAMES.get, key="finder_target",
+    )
 
     if start == target:
         st.info("Pick two different functional groups.")
@@ -197,6 +215,117 @@ def show_step_feedback(question, results):
     show_reaction(REACTIONS[question["reaction_id"]])
 
 
+# ---- Route quiz -------------------------------------------------------------
+
+def new_route_question():
+    """Pick a start/target pair that goes through weak reactions."""
+    question = choose_route_question(get_route_pairs(), st.session_state.progress)
+    question["current"] = question["start"]
+    question["steps"] = []
+    question["message"] = ""
+    st.session_state.route_question = question
+    st.session_state.route_number = st.session_state.get("route_number", 0) + 1
+
+
+def submit_route_step():
+    """Mark the step the user just entered (runs when they press the button)."""
+    question = st.session_state.route_question
+    number = st.session_state.route_number
+    step_key = f"{number}_{len(question['steps'])}"
+    chosen_node = st.session_state.get(f"route_node_{step_key}")
+    chosen_reagents = st.session_state.get(f"route_reagent_{step_key}")
+    if chosen_node is None or chosen_reagents is None:
+        question["message"] = "Choose a functional group and a reagent first."
+        return
+
+    result = mark_route_step(
+        GRAPH, question["current"], question["target"], question["planned_route"],
+        chosen_node, chosen_reagents,
+    )
+    save_answer(result["reaction"]["id"], result["correct"])
+    result["from"] = question["current"]
+    result["chosen_node"] = chosen_node
+    result["chosen_reagents"] = chosen_reagents
+    question["steps"].append(result)
+    question["current"] = result["next_node"]
+    question["message"] = ""
+
+
+def show_route_step(number, step):
+    """Show one marked step of the user's route."""
+    reaction = step["reaction"]
+    if step["correct"]:
+        st.markdown(f"✅ Step {number}: {NAMES[step['from']]} → {NAMES[reaction['to']]} using {reaction['reagents']}")
+        return
+    if step["node_ok"]:
+        st.markdown(
+            f"❌ Step {number}: {NAMES[reaction['to']]} is right, but the reagent is "
+            f"**{reaction['reagents']}** (you chose {step['chosen_reagents']})"
+        )
+    else:
+        st.markdown(
+            f"❌ Step {number}: you chose {NAMES[step['chosen_node']]}. A shortest route goes "
+            f"{NAMES[step['from']]} → **{NAMES[reaction['to']]}** using **{reaction['reagents']}**"
+        )
+    st.caption(f"{reaction['conditions']} · {reaction['reaction_type']}")
+
+
+def route_quiz_tab():
+    st.subheader("Route quiz")
+    if "route_question" not in st.session_state:
+        new_route_question()
+    question = st.session_state.route_question
+    steps_needed = len(question["planned_route"])
+
+    st.markdown(
+        f"Give the shortest route from **{NAMES[question['start']]}** to "
+        f"**{NAMES[question['target']]}** ({steps_needed} steps)."
+    )
+    if question["targets_weak"]:
+        st.caption("This route goes through at least one of your weak reactions.")
+
+    for number, step in enumerate(question["steps"], start=1):
+        show_route_step(number, step)
+
+    if question["current"] != question["target"]:
+        route_step_form(question)
+    else:
+        show_route_summary(question)
+
+
+def route_step_form(question):
+    """Ask for the next step of the route."""
+    step_key = f"{st.session_state.route_number}_{len(question['steps'])}"
+    with st.form(f"route_form_{step_key}"):
+        st.markdown(f"You have **{NAMES[question['current']]}**. What is the next step?")
+        st.selectbox(
+            "Next functional group", NODE_IDS, index=None, format_func=NAMES.get,
+            key=f"route_node_{step_key}", placeholder="Choose a functional group",
+        )
+        st.selectbox(
+            "Reagent(s)", REAGENT_OPTIONS, index=None,
+            key=f"route_reagent_{step_key}", placeholder="Choose the reagent(s)",
+        )
+        st.form_submit_button("Check step", on_click=submit_route_step)
+    if question["message"]:
+        st.warning(question["message"])
+
+
+def show_route_summary(question):
+    """Show the score and a model answer once the route is finished."""
+    right = sum(step["correct"] for step in question["steps"])
+    total = len(question["steps"])
+    if right == total:
+        st.success(f"Route complete: all {total} steps right!")
+    else:
+        st.info(f"Route complete: {right} of {total} steps right.")
+    route_text = describe_route(question["planned_route"], question["start"], NAMES)
+    with st.expander(f"Model answer: {route_text}"):
+        for reaction in question["planned_route"]:
+            show_reaction(reaction)
+    st.button("Next route question", on_click=new_route_question, type="primary")
+
+
 # ---- Page layout ------------------------------------------------------------
 
 start_progress()
@@ -204,11 +333,13 @@ start_progress()
 st.title("Organic Synthesis Trainer")
 st.caption("AQA A-level Chemistry (7405) organic synthesis routes")
 
-finder, step_quiz = st.tabs(["Route finder", "Single-step quiz"])
+finder, step_quiz, route_quiz = st.tabs(["Route finder", "Single-step quiz", "Route quiz"])
 with finder:
     route_finder_tab()
 with step_quiz:
     single_step_tab()
+with route_quiz:
+    route_quiz_tab()
 
 # The sidebar is drawn last so its numbers include the answer just given.
 progress_sidebar()

@@ -17,6 +17,7 @@ def test_app_starts_without_errors():
     app = run_app()
     assert not app.exception
     assert app.title[0].value == "Organic Synthesis Trainer"
+    assert not app.warning  # the route finder's example has a route
 
 
 def answer_step_question(app, correct=True):
@@ -34,9 +35,42 @@ def test_answering_the_single_step_quiz():
     app = run_app()
     answer_step_question(app, correct=True)
     assert not app.exception
-    assert app.success[0].value == "All three parts correct!"
+    assert "All three parts correct!" in [s.value for s in app.success]
 
     next(b for b in app.button if b.label == "Next question").click().run()
     assert app.session_state.step_results is None
     answer_step_question(app, correct=False)
     assert len(app.error) == 3
+
+
+def test_answering_a_route_question_step_by_step():
+    from trainer.data_loader import build_graph, load_data
+    from trainer.route_quiz import correct_next_steps
+
+    graph = build_graph(load_data())
+    app = run_app()
+    question = app.session_state.route_question
+    steps_needed = len(question["planned_route"])
+
+    for step in range(steps_needed):
+        current = app.session_state.route_question["current"]
+        reaction = correct_next_steps(graph, current, question["target"])[0]
+        key = f"{app.session_state.route_number}_{step}"
+        app.selectbox(key=f"route_node_{key}").set_value(reaction["to"])
+        app.selectbox(key=f"route_reagent_{key}").set_value(reaction["reagents"])
+        next(b for b in app.button if b.label == "Check step").click().run()
+        assert not app.exception
+
+    assert any("all" in s.value and "steps right" in s.value for s in app.success)
+    answered = app.session_state.progress["questions_answered"]
+    assert answered == steps_needed
+
+    next(b for b in app.button if b.label == "Next route question").click().run()
+    assert app.session_state.route_question["steps"] == []
+
+
+def test_route_step_without_answers_shows_a_warning():
+    app = run_app()
+    next(b for b in app.button if b.label == "Check step").click().run()
+    warnings = [w.value for w in app.warning]
+    assert "Choose a functional group and a reagent first." in warnings
