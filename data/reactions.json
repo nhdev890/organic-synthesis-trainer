@@ -1,9 +1,305 @@
 {
   "nodes": [
-    {"id": "halogenoalkane", "name": "Halogenoalkane"},
-    {"id": "nitrile", "name": "Nitrile"}
+    {
+      "id": "alkane",
+      "name": "Alkane"
+    },
+    {
+      "id": "alkene",
+      "name": "Alkene",
+      "notes": "Unsymmetrical alkenes give a major and a minor product in electrophilic addition."
+    },
+    {
+      "id": "halogenoalkane",
+      "name": "Halogenoalkane"
+    },
+    {
+      "id": "alcohol_1",
+      "name": "1° alcohol",
+      "notes": "Oxidised to an aldehyde (distil) or a carboxylic acid (reflux)."
+    },
+    {
+      "id": "alcohol_2",
+      "name": "2° alcohol",
+      "notes": "Oxidised to a ketone."
+    },
+    {
+      "id": "alcohol_3",
+      "name": "3° alcohol",
+      "notes": "Not easily oxidised by acidified potassium dichromate(VI)."
+    },
+    {
+      "id": "aldehyde",
+      "name": "Aldehyde",
+      "notes": "Gives a positive Tollens' and Fehling's test."
+    },
+    {
+      "id": "ketone",
+      "name": "Ketone",
+      "notes": "Not oxidised by acidified potassium dichromate(VI)."
+    },
+    {
+      "id": "carboxylic_acid",
+      "name": "Carboxylic acid",
+      "notes": "Weak acid, but strong enough to release CO2 from carbonates."
+    },
+    {
+      "id": "ester",
+      "name": "Ester"
+    },
+    {
+      "id": "carboxylate_salt",
+      "name": "Carboxylate salt",
+      "notes": "e.g. sodium ethanoate. Soap is the salt of a long-chain carboxylic acid."
+    },
+    {
+      "id": "acyl_chloride",
+      "name": "Acyl chloride"
+    },
+    {
+      "id": "acid_anhydride",
+      "name": "Acid anhydride",
+      "notes": "Used instead of acyl chlorides to make aspirin: cheaper, less corrosive, no HCl given off."
+    },
+    {
+      "id": "amide_1",
+      "name": "1° amide",
+      "notes": "RCONH2"
+    },
+    {
+      "id": "n_substituted_amide",
+      "name": "N-substituted amide",
+      "notes": "RCONHR'"
+    },
+    {
+      "id": "nitrile",
+      "name": "Nitrile"
+    },
+    {
+      "id": "hydroxynitrile",
+      "name": "Hydroxynitrile",
+      "notes": "Aldehydes and unsymmetrical ketones give a racemic mixture."
+    },
+    {
+      "id": "amine_1",
+      "name": "1° amine"
+    },
+    {
+      "id": "amine_2",
+      "name": "2° amine"
+    },
+    {
+      "id": "amine_3",
+      "name": "3° amine"
+    },
+    {
+      "id": "quaternary_ammonium_salt",
+      "name": "Quaternary ammonium salt",
+      "notes": "Used as cationic surfactants."
+    },
+    {
+      "id": "benzene",
+      "name": "Benzene",
+      "notes": "Undergoes substitution, not addition, because the delocalised ring is stable."
+    },
+    {
+      "id": "nitrobenzene",
+      "name": "Nitrobenzene"
+    },
+    {
+      "id": "phenylamine",
+      "name": "Phenylamine",
+      "notes": "Aromatic amine; a weaker base than ammonia."
+    },
+    {
+      "id": "phenyl_ketone",
+      "name": "Phenyl ketone",
+      "notes": "An aromatic ketone, e.g. phenylethanone."
+    }
   ],
   "reactions": [
+    {
+      "id": "alkane_to_halogenoalkane",
+      "from": "alkane",
+      "to": "halogenoalkane",
+      "name": "Halogenation",
+      "reagents": "Cl2 or Br2",
+      "conditions": "UV light",
+      "reaction_type": "Free radical substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.2.4",
+      "needs_check": false,
+      "notes": "Gives a mixture of products. The spec uses methane + chlorine as its example."
+    },
+    {
+      "id": "alkane_to_alkene",
+      "from": "alkane",
+      "to": "alkene",
+      "name": "Cracking",
+      "reagents": "None (the alkane is heated on its own)",
+      "conditions": "Thermal: high temperature and high pressure. Catalytic: zeolite catalyst, high temperature, slight pressure",
+      "reaction_type": "Cracking",
+      "changes_chain_length": true,
+      "spec_ref": "3.3.2.2",
+      "needs_check": false,
+      "notes": "Breaks C–C bonds. Map says catalytic cracking uses 'moderate temperature + pressure'; spec 3.3.2.2 says 'slight pressure, high temperature', so the spec wording is used."
+    },
+    {
+      "id": "alkene_to_alkane",
+      "from": "alkene",
+      "to": "alkane",
+      "name": "Hydrogenation",
+      "reagents": "H2",
+      "conditions": "Nickel catalyst",
+      "reaction_type": "Addition (hydrogenation)",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.10.1",
+      "needs_check": true,
+      "notes": "On the map, but the 7405 spec does not list hydrogenation of alkenes as a reaction to learn (it only uses enthalpies of hydrogenation for benzene, 3.3.10.1). The map labels it electrophilic addition; catalytic hydrogenation is not normally described that way, so it is labelled 'Addition (hydrogenation)' here."
+    },
+    {
+      "id": "alkene_to_halogenoalkane",
+      "from": "alkene",
+      "to": "halogenoalkane",
+      "name": "Addition of a hydrogen halide",
+      "reagents": "Hydrogen halide, e.g. HBr",
+      "conditions": "Room temperature",
+      "reaction_type": "Electrophilic addition",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.4.2",
+      "needs_check": false,
+      "notes": "Unsymmetrical alkenes give a major product via the more stable carbocation. With Br2 instead of HBr the product is a dihalogenoalkane. Conditions are not on the map."
+    },
+    {
+      "id": "halogenoalkane_to_alkene",
+      "from": "halogenoalkane",
+      "to": "alkene",
+      "name": "Elimination of HX",
+      "reagents": "KOH or NaOH",
+      "conditions": "Dissolved in ethanol (no water), high temperature",
+      "reaction_type": "Elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.3.2",
+      "needs_check": false,
+      "notes": "OH- acts as a base. Competes with substitution; ethanol solvent and high temperature favour elimination."
+    },
+    {
+      "id": "alkene_to_alcohol_1",
+      "from": "alkene",
+      "to": "alcohol_1",
+      "name": "Hydration",
+      "reagents": "Steam (H2O(g))",
+      "conditions": "Acid catalyst (conc. H3PO4), about 300 °C and 60–70 atm",
+      "reaction_type": "Electrophilic addition",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.1",
+      "needs_check": true,
+      "notes": "Only ethene gives a 1° alcohol (ethanol) by hydration. Map says 'H2O, conc. H2SO4 catalyst, room temperature'. Spec 3.3.5.1 says alkene + steam with an acid catalyst, so the steam conditions are used. The exact temperature and pressure are not in the spec. Spec 3.3.4.2 also covers adding conc. H2SO4 and then water."
+    },
+    {
+      "id": "alkene_to_alcohol_2",
+      "from": "alkene",
+      "to": "alcohol_2",
+      "name": "Hydration",
+      "reagents": "Steam (H2O(g))",
+      "conditions": "Acid catalyst (conc. H3PO4), about 300 °C and 60–70 atm",
+      "reaction_type": "Electrophilic addition",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.1",
+      "needs_check": true,
+      "notes": "e.g. propene gives propan-2-ol as the major product. Map says 'H2O, conc. H2SO4 catalyst, room temperature'. Spec 3.3.5.1 says alkene + steam with an acid catalyst, so the steam conditions are used. The exact temperature and pressure are not in the spec. Spec 3.3.4.2 also covers adding conc. H2SO4 and then water."
+    },
+    {
+      "id": "alkene_to_alcohol_3",
+      "from": "alkene",
+      "to": "alcohol_3",
+      "name": "Hydration",
+      "reagents": "Steam (H2O(g))",
+      "conditions": "Acid catalyst (conc. H3PO4), about 300 °C and 60–70 atm",
+      "reaction_type": "Electrophilic addition",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.1",
+      "needs_check": true,
+      "notes": "e.g. 2-methylpropene gives 2-methylpropan-2-ol as the major product. Map says 'H2O, conc. H2SO4 catalyst, room temperature'. Spec 3.3.5.1 says alkene + steam with an acid catalyst, so the steam conditions are used. The exact temperature and pressure are not in the spec. Spec 3.3.4.2 also covers adding conc. H2SO4 and then water."
+    },
+    {
+      "id": "alcohol_1_to_alkene",
+      "from": "alcohol_1",
+      "to": "alkene",
+      "name": "Dehydration",
+      "reagents": "Concentrated H2SO4 or concentrated H3PO4",
+      "conditions": "Hot, acid catalyst",
+      "reaction_type": "Elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.3",
+      "needs_check": false,
+      "notes": "Acid-catalysed elimination of water."
+    },
+    {
+      "id": "alcohol_2_to_alkene",
+      "from": "alcohol_2",
+      "to": "alkene",
+      "name": "Dehydration",
+      "reagents": "Concentrated H2SO4 or concentrated H3PO4",
+      "conditions": "Hot, acid catalyst",
+      "reaction_type": "Elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.3",
+      "needs_check": false,
+      "notes": "Acid-catalysed elimination of water."
+    },
+    {
+      "id": "alcohol_3_to_alkene",
+      "from": "alcohol_3",
+      "to": "alkene",
+      "name": "Dehydration",
+      "reagents": "Concentrated H2SO4 or concentrated H3PO4",
+      "conditions": "Hot, acid catalyst",
+      "reaction_type": "Elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.3",
+      "needs_check": false,
+      "notes": "Acid-catalysed elimination of water."
+    },
+    {
+      "id": "halogenoalkane_to_alcohol_1",
+      "from": "halogenoalkane",
+      "to": "alcohol_1",
+      "name": "Hydrolysis with hydroxide",
+      "reagents": "NaOH(aq) or KOH(aq)",
+      "conditions": "Heat under reflux, water + ethanol solvent",
+      "reaction_type": "Nucleophilic substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.3.1",
+      "needs_check": false,
+      "notes": "A 1° halogenoalkane gives a 1° alcohol."
+    },
+    {
+      "id": "halogenoalkane_to_alcohol_2",
+      "from": "halogenoalkane",
+      "to": "alcohol_2",
+      "name": "Hydrolysis with hydroxide",
+      "reagents": "NaOH(aq) or KOH(aq)",
+      "conditions": "Heat under reflux, water + ethanol solvent",
+      "reaction_type": "Nucleophilic substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.3.1",
+      "needs_check": false,
+      "notes": "A 2° halogenoalkane gives a 2° alcohol."
+    },
+    {
+      "id": "halogenoalkane_to_alcohol_3",
+      "from": "halogenoalkane",
+      "to": "alcohol_3",
+      "name": "Hydrolysis with hydroxide",
+      "reagents": "NaOH(aq) or KOH(aq)",
+      "conditions": "Heat under reflux, water + ethanol solvent",
+      "reaction_type": "Nucleophilic substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.3.1",
+      "needs_check": false,
+      "notes": "A 3° halogenoalkane gives a 3° alcohol."
+    },
     {
       "id": "halogenoalkane_to_nitrile",
       "from": "halogenoalkane",
@@ -16,7 +312,473 @@
       "spec_ref": "3.3.3.1",
       "needs_check": false,
       "notes": "Adds one carbon to the chain."
+    },
+    {
+      "id": "halogenoalkane_to_amine_1",
+      "from": "halogenoalkane",
+      "to": "amine_1",
+      "name": "Substitution with ammonia",
+      "reagents": "Excess concentrated NH3",
+      "conditions": "Ethanol solvent, warm, high pressure (sealed vessel)",
+      "reaction_type": "Nucleophilic substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.3.1",
+      "needs_check": false,
+      "notes": "Excess ammonia makes the 1° amine the main product; otherwise further substitution happens."
+    },
+    {
+      "id": "nitrile_to_amine_1",
+      "from": "nitrile",
+      "to": "amine_1",
+      "name": "Reduction of a nitrile",
+      "reagents": "LiAlH4, or H2 with a nickel catalyst",
+      "conditions": "LiAlH4 in dry ether (ethoxyethane); or H2/Ni at high temperature and pressure",
+      "reaction_type": "Reduction",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.11.1",
+      "needs_check": true,
+      "notes": "Reagents from the map. Spec 3.3.11.1 says 1° amines can be made by reducing nitriles but does not name a reagent."
+    },
+    {
+      "id": "amine_1_to_amine_2",
+      "from": "amine_1",
+      "to": "amine_2",
+      "name": "Further substitution",
+      "reagents": "Halogenoalkane",
+      "conditions": "Heat; excess halogenoalkane favours further substitution",
+      "reaction_type": "Nucleophilic substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.11.3",
+      "needs_check": true,
+      "notes": "Spec 3.3.11.3 lists this reaction. The map shows the amine classes but gives no reagents or conditions for these steps, so the conditions need checking."
+    },
+    {
+      "id": "amine_2_to_amine_3",
+      "from": "amine_2",
+      "to": "amine_3",
+      "name": "Further substitution",
+      "reagents": "Halogenoalkane",
+      "conditions": "Heat; excess halogenoalkane favours further substitution",
+      "reaction_type": "Nucleophilic substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.11.3",
+      "needs_check": true,
+      "notes": "Spec 3.3.11.3 lists this reaction. The map shows the amine classes but gives no reagents or conditions for these steps, so the conditions need checking."
+    },
+    {
+      "id": "amine_3_to_quaternary_ammonium_salt",
+      "from": "amine_3",
+      "to": "quaternary_ammonium_salt",
+      "name": "Further substitution",
+      "reagents": "Halogenoalkane",
+      "conditions": "Heat; excess halogenoalkane favours further substitution",
+      "reaction_type": "Nucleophilic substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.11.3",
+      "needs_check": true,
+      "notes": "Spec 3.3.11.3 lists this reaction. The map shows the amine classes but gives no reagents or conditions for these steps, so the conditions need checking."
+    },
+    {
+      "id": "amine_1_to_n_substituted_amide",
+      "from": "amine_1",
+      "to": "n_substituted_amide",
+      "name": "Acylation of an amine",
+      "reagents": "Acyl chloride or acid anhydride",
+      "conditions": "Anhydrous",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.11.3",
+      "needs_check": false
+    },
+    {
+      "id": "acyl_chloride_to_n_substituted_amide",
+      "from": "acyl_chloride",
+      "to": "n_substituted_amide",
+      "name": "Acylation with a 1° amine",
+      "reagents": "1° amine",
+      "conditions": "Anhydrous",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.2",
+      "needs_check": false,
+      "notes": "HCl is also formed (it reacts with more amine to make a salt)."
+    },
+    {
+      "id": "acid_anhydride_to_n_substituted_amide",
+      "from": "acid_anhydride",
+      "to": "n_substituted_amide",
+      "name": "Acylation with a 1° amine",
+      "reagents": "1° amine",
+      "conditions": "Anhydrous",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.2",
+      "needs_check": false,
+      "notes": "A carboxylic acid is the by-product."
+    },
+    {
+      "id": "acyl_chloride_to_amide_1",
+      "from": "acyl_chloride",
+      "to": "amide_1",
+      "name": "Acylation with ammonia",
+      "reagents": "Ammonia (in excess)",
+      "conditions": "Low temperature, concentrated NH3",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.2",
+      "needs_check": false
+    },
+    {
+      "id": "acid_anhydride_to_amide_1",
+      "from": "acid_anhydride",
+      "to": "amide_1",
+      "name": "Acylation with ammonia",
+      "reagents": "Ammonia (in excess)",
+      "conditions": "Low temperature, concentrated NH3",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.2",
+      "needs_check": false
+    },
+    {
+      "id": "acyl_chloride_to_ester",
+      "from": "acyl_chloride",
+      "to": "ester",
+      "name": "Acylation with an alcohol",
+      "reagents": "Alcohol",
+      "conditions": "Anhydrous, reflux",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.2",
+      "needs_check": true,
+      "notes": "Conditions from the map. Acyl chlorides usually react with alcohols vigorously at room temperature, so 'reflux' may not be needed. The spec gives no conditions."
+    },
+    {
+      "id": "acid_anhydride_to_ester",
+      "from": "acid_anhydride",
+      "to": "ester",
+      "name": "Acylation with an alcohol",
+      "reagents": "Alcohol",
+      "conditions": "Anhydrous, reflux",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.2",
+      "needs_check": false,
+      "notes": "Used to make aspirin."
+    },
+    {
+      "id": "acyl_chloride_to_carboxylic_acid",
+      "from": "acyl_chloride",
+      "to": "carboxylic_acid",
+      "name": "Hydrolysis with water",
+      "reagents": "Water",
+      "conditions": "Room temperature",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.2",
+      "needs_check": false,
+      "notes": "Vigorous; steamy fumes of HCl are given off."
+    },
+    {
+      "id": "acid_anhydride_to_carboxylic_acid",
+      "from": "acid_anhydride",
+      "to": "carboxylic_acid",
+      "name": "Hydrolysis with water",
+      "reagents": "Water",
+      "conditions": "Room temperature",
+      "reaction_type": "Nucleophilic addition–elimination",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.2",
+      "needs_check": true,
+      "notes": "Conditions from the map. Slower than with an acyl chloride, so warming is often used. The carboxylic acid is also the by-product of every acid anhydride acylation."
+    },
+    {
+      "id": "carboxylic_acid_to_ester",
+      "from": "carboxylic_acid",
+      "to": "ester",
+      "name": "Esterification",
+      "reagents": "Alcohol",
+      "conditions": "Heat under reflux, strong acid catalyst (conc. H2SO4)",
+      "reaction_type": "Esterification (condensation)",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.1",
+      "needs_check": false,
+      "notes": "Reversible."
+    },
+    {
+      "id": "alcohol_1_to_ester",
+      "from": "alcohol_1",
+      "to": "ester",
+      "name": "Esterification",
+      "reagents": "Carboxylic acid",
+      "conditions": "Heat under reflux, strong acid catalyst (conc. H2SO4)",
+      "reaction_type": "Esterification (condensation)",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.1",
+      "needs_check": false,
+      "notes": "Reversible. 3° alcohols are left out: the map draws 'Alcohol' in general and the spec does not single them out."
+    },
+    {
+      "id": "alcohol_2_to_ester",
+      "from": "alcohol_2",
+      "to": "ester",
+      "name": "Esterification",
+      "reagents": "Carboxylic acid",
+      "conditions": "Heat under reflux, strong acid catalyst (conc. H2SO4)",
+      "reaction_type": "Esterification (condensation)",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.1",
+      "needs_check": false,
+      "notes": "Reversible. 3° alcohols are left out: the map draws 'Alcohol' in general and the spec does not single them out."
+    },
+    {
+      "id": "ester_to_carboxylic_acid",
+      "from": "ester",
+      "to": "carboxylic_acid",
+      "name": "Acid hydrolysis",
+      "reagents": "Water",
+      "conditions": "Acid catalyst",
+      "reaction_type": "Hydrolysis",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.1",
+      "needs_check": false,
+      "notes": "Reversible. Also gives the alcohol."
+    },
+    {
+      "id": "ester_to_carboxylate_salt",
+      "from": "ester",
+      "to": "carboxylate_salt",
+      "name": "Alkaline hydrolysis",
+      "reagents": "NaOH(aq)",
+      "conditions": "Warm",
+      "reaction_type": "Hydrolysis",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.1",
+      "needs_check": false,
+      "notes": "Goes to completion. Also gives the alcohol. Fats + NaOH give soap and glycerol."
+    },
+    {
+      "id": "ester_to_alcohol_1",
+      "from": "ester",
+      "to": "alcohol_1",
+      "name": "Hydrolysis",
+      "reagents": "Water (acid catalyst) or NaOH(aq)",
+      "conditions": "Acidic or alkaline conditions, warm",
+      "reaction_type": "Hydrolysis",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.1",
+      "needs_check": false,
+      "notes": "Gives the alcohol part of the ester (here a 1° alcohol) plus the acid or its salt."
+    },
+    {
+      "id": "ester_to_alcohol_2",
+      "from": "ester",
+      "to": "alcohol_2",
+      "name": "Hydrolysis",
+      "reagents": "Water (acid catalyst) or NaOH(aq)",
+      "conditions": "Acidic or alkaline conditions, warm",
+      "reaction_type": "Hydrolysis",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.9.1",
+      "needs_check": false,
+      "notes": "Gives the alcohol part of the ester (here a 2° alcohol) plus the acid or its salt."
+    },
+    {
+      "id": "alcohol_1_to_aldehyde",
+      "from": "alcohol_1",
+      "to": "aldehyde",
+      "name": "Partial oxidation",
+      "reagents": "Acidified K2Cr2O7",
+      "conditions": "Heat and distil off the aldehyde as it forms",
+      "reaction_type": "Oxidation",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.2",
+      "needs_check": false,
+      "notes": "Orange to green. Distilling stops further oxidation to the acid."
+    },
+    {
+      "id": "alcohol_1_to_carboxylic_acid",
+      "from": "alcohol_1",
+      "to": "carboxylic_acid",
+      "name": "Full oxidation",
+      "reagents": "Acidified K2Cr2O7 (excess)",
+      "conditions": "Heat under reflux",
+      "reaction_type": "Oxidation",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.2",
+      "needs_check": false,
+      "notes": "Not drawn as a single arrow on the map (it goes via the aldehyde), but spec 3.3.5.2 covers oxidising a 1° alcohol to a carboxylic acid, so it is included."
+    },
+    {
+      "id": "aldehyde_to_carboxylic_acid",
+      "from": "aldehyde",
+      "to": "carboxylic_acid",
+      "name": "Oxidation",
+      "reagents": "Acidified K2Cr2O7",
+      "conditions": "Heat under reflux",
+      "reaction_type": "Oxidation",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.8",
+      "needs_check": false
+    },
+    {
+      "id": "alcohol_2_to_ketone",
+      "from": "alcohol_2",
+      "to": "ketone",
+      "name": "Oxidation",
+      "reagents": "Acidified K2Cr2O7",
+      "conditions": "Heat",
+      "reaction_type": "Oxidation",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.5.2",
+      "needs_check": false
+    },
+    {
+      "id": "aldehyde_to_alcohol_1",
+      "from": "aldehyde",
+      "to": "alcohol_1",
+      "name": "Reduction",
+      "reagents": "NaBH4",
+      "conditions": "Aqueous solution",
+      "reaction_type": "Reduction (nucleophilic addition)",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.8",
+      "needs_check": false,
+      "notes": "The nucleophile is H- (hydride)."
+    },
+    {
+      "id": "ketone_to_alcohol_2",
+      "from": "ketone",
+      "to": "alcohol_2",
+      "name": "Reduction",
+      "reagents": "NaBH4",
+      "conditions": "Aqueous solution",
+      "reaction_type": "Reduction (nucleophilic addition)",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.8",
+      "needs_check": false,
+      "notes": "The nucleophile is H- (hydride)."
+    },
+    {
+      "id": "aldehyde_to_hydroxynitrile",
+      "from": "aldehyde",
+      "to": "hydroxynitrile",
+      "name": "Addition of cyanide",
+      "reagents": "KCN, followed by dilute acid",
+      "conditions": "Add KCN first, then dilute acid (e.g. HCl)",
+      "reaction_type": "Nucleophilic addition",
+      "changes_chain_length": true,
+      "spec_ref": "3.3.8",
+      "needs_check": false,
+      "notes": "Adds one carbon. Map says 'KCN, HCl catalyst'; spec 3.3.8 says 'KCN, followed by dilute acid', so the spec wording is used. KCN is highly toxic."
+    },
+    {
+      "id": "ketone_to_hydroxynitrile",
+      "from": "ketone",
+      "to": "hydroxynitrile",
+      "name": "Addition of cyanide",
+      "reagents": "KCN, followed by dilute acid",
+      "conditions": "Add KCN first, then dilute acid (e.g. HCl)",
+      "reaction_type": "Nucleophilic addition",
+      "changes_chain_length": true,
+      "spec_ref": "3.3.8",
+      "needs_check": false,
+      "notes": "Adds one carbon. Map says 'KCN, HCl catalyst'; spec 3.3.8 says 'KCN, followed by dilute acid', so the spec wording is used. KCN is highly toxic."
+    },
+    {
+      "id": "benzene_to_nitrobenzene",
+      "from": "benzene",
+      "to": "nitrobenzene",
+      "name": "Nitration",
+      "reagents": "Concentrated HNO3",
+      "conditions": "Concentrated H2SO4 catalyst, 55 °C",
+      "reaction_type": "Electrophilic substitution",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.10.2",
+      "needs_check": false,
+      "notes": "The electrophile is NO2+ (nitronium ion). Keeping the temperature low stops further substitution."
+    },
+    {
+      "id": "nitrobenzene_to_phenylamine",
+      "from": "nitrobenzene",
+      "to": "phenylamine",
+      "name": "Reduction of a nitro compound",
+      "reagents": "Tin (Sn) and concentrated HCl",
+      "conditions": "Heat, then add NaOH to free the amine",
+      "reaction_type": "Reduction",
+      "changes_chain_length": false,
+      "spec_ref": "3.3.11.1",
+      "needs_check": true,
+      "notes": "Reagent from the map. Spec 3.3.11.1 says aromatic amines are made by reducing nitro compounds but does not name the reagent. 'Then add NaOH' is standard practice but is not on the map."
+    },
+    {
+      "id": "benzene_to_phenyl_ketone",
+      "from": "benzene",
+      "to": "phenyl_ketone",
+      "name": "Friedel–Crafts acylation",
+      "reagents": "Acyl chloride",
+      "conditions": "AlCl3 catalyst",
+      "reaction_type": "Electrophilic substitution",
+      "changes_chain_length": true,
+      "spec_ref": "3.3.10.2",
+      "needs_check": false,
+      "notes": "The electrophile is RCO+ (acylium ion). Makes a C–C bond to the ring."
+    },
+    {
+      "id": "acyl_chloride_to_phenyl_ketone",
+      "from": "acyl_chloride",
+      "to": "phenyl_ketone",
+      "name": "Friedel–Crafts acylation",
+      "reagents": "Benzene",
+      "conditions": "AlCl3 catalyst",
+      "reaction_type": "Electrophilic substitution",
+      "changes_chain_length": true,
+      "spec_ref": "3.3.10.2",
+      "needs_check": false,
+      "notes": "The same reaction as benzene → phenyl ketone, seen from the acyl chloride's side (the dashed arrow on the map)."
     }
   ],
-  "extra_reactions": []
+  "extra_reactions": [
+    {
+      "id": "addition_polymerisation",
+      "name": "Addition polymerisation",
+      "reactants": [
+        "alkene"
+      ],
+      "product": "Poly(alkene)",
+      "reagents": "Many alkene monomers",
+      "conditions": "Depends on the polymer (not needed for AQA)",
+      "reaction_type": "Addition polymerisation",
+      "spec_ref": "3.3.4.3",
+      "notes": "Poly(alkenes) are unreactive because they are saturated."
+    },
+    {
+      "id": "polyester_formation",
+      "name": "Condensation polymerisation (polyester)",
+      "reactants": [
+        "diol",
+        "dicarboxylic acid"
+      ],
+      "product": "Poly(ester)",
+      "reagents": "Diol + dicarboxylic acid",
+      "conditions": "Not given on the map",
+      "reaction_type": "Condensation polymerisation",
+      "spec_ref": "3.3.12.1",
+      "notes": "Water is lost for each ester link. Biodegradable by hydrolysis."
+    },
+    {
+      "id": "polyamide_formation",
+      "name": "Condensation polymerisation (polyamide)",
+      "reactants": [
+        "diamine",
+        "dicarboxylic acid"
+      ],
+      "product": "Poly(amide)",
+      "reagents": "Diamine + dicarboxylic acid",
+      "conditions": "Not given on the map",
+      "reaction_type": "Condensation polymerisation",
+      "spec_ref": "3.3.12.1",
+      "notes": "Water is lost for each amide link. e.g. nylon-6,6 and Kevlar."
+    }
+  ]
 }
