@@ -41,6 +41,9 @@ def test_missing_file_gives_fresh_progress(tmp_path):
     '{"questions_answered": 1, "reactions": {"x": {"box": 9, "correct": 0, "wrong": 0}}}',
     '{"questions_answered": 1, "reactions": {"x": {"box": 1, "correct": -1, "wrong": 0}}}',
     '{"questions_answered": 1, "reactions": {"x": "box 1"}}',
+    '{"questions_answered": -5, "reactions": {}}',
+    '{"questions_answered": true, "reactions": {}}',
+    '{"questions_answered": 1, "reactions": {"x": {"box": true, "correct": 0, "wrong": 0}}}',
 ])
 def test_broken_progress_is_rejected(text):
     with pytest.raises(ValueError):

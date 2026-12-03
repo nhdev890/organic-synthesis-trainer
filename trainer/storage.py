@@ -22,18 +22,26 @@ def progress_to_json(progress):
     return json.dumps(progress, indent=2)
 
 
+def is_count(value):
+    """Return True for a whole number of 0 or more.
+
+    bool is checked separately because Python treats True and False as 1 and 0.
+    """
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
 def check_record(reaction_id, record):
     """Raise ValueError if one saved reaction record is broken."""
     if not isinstance(record, dict):
         raise ValueError(f"Progress for '{reaction_id}' is not a record")
     box = record.get("box")
-    if not isinstance(box, int) or not MIN_BOX <= box <= MAX_BOX:
+    if not is_count(box) or not MIN_BOX <= box <= MAX_BOX:
         raise ValueError(f"Progress for '{reaction_id}' has an invalid box: {box!r}")
     for field in ("correct", "wrong"):
-        if not isinstance(record.get(field), int) or record[field] < 0:
+        if not is_count(record.get(field)):
             raise ValueError(f"Progress for '{reaction_id}' has an invalid '{field}' count")
     last_seen = record.get("last_seen")
-    if last_seen is not None and not isinstance(last_seen, int):
+    if last_seen is not None and not is_count(last_seen):
         raise ValueError(f"Progress for '{reaction_id}' has an invalid 'last_seen'")
 
 
@@ -46,8 +54,8 @@ def progress_from_json(text):
 
     if not isinstance(progress, dict):
         raise ValueError("This is not a valid progress file")
-    if not isinstance(progress.get("questions_answered"), int):
-        raise ValueError("The progress file is missing 'questions_answered'")
+    if not is_count(progress.get("questions_answered")):
+        raise ValueError("The progress file has no valid 'questions_answered'")
     if not isinstance(progress.get("reactions"), dict):
         raise ValueError("The progress file is missing 'reactions'")
     for reaction_id, record in progress["reactions"].items():

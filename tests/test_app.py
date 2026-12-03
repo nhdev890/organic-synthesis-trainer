@@ -74,3 +74,23 @@ def test_route_step_without_answers_shows_a_warning():
     next(b for b in app.button if b.label == "Check step").click().run()
     warnings = [w.value for w in app.warning]
     assert "Choose a functional group and a reagent first." in warnings
+
+
+def test_auto_save_writes_progress_to_the_file(tmp_path, monkeypatch):
+    path = tmp_path / "progress.json"
+    monkeypatch.setenv("TRAINER_PROGRESS_FILE", str(path))
+    app = run_app()
+    answer_step_question(app, correct=True)
+    assert '"questions_answered": 1' in path.read_text(encoding="utf-8")
+
+    # A fresh session loads the saved file.
+    assert run_app().session_state.progress["questions_answered"] == 1
+
+
+def test_broken_auto_save_file_starts_fresh_with_a_warning(tmp_path, monkeypatch):
+    path = tmp_path / "progress.json"
+    path.write_text("not json", encoding="utf-8")
+    monkeypatch.setenv("TRAINER_PROGRESS_FILE", str(path))
+    app = run_app()
+    assert app.session_state.progress["questions_answered"] == 0
+    assert any("starting fresh" in w.value for w in app.warning)

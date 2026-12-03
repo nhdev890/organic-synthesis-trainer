@@ -11,6 +11,8 @@ that node. A reaction is just the dictionary from the JSON file.
 import json
 from pathlib import Path
 
+from trainer.validation import validate_data
+
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "reactions.json"
 
 
@@ -40,3 +42,22 @@ def node_names(data):
 def reactions_by_id(data):
     """Return a dictionary of reaction id -> reaction."""
     return {reaction["id"]: reaction for reaction in data["reactions"]}
+
+
+def load_valid_data(path=DATA_FILE):
+    """Load the data and check it.
+
+    Raises ValueError with a clear message if the file is missing, is not
+    valid JSON, or has mistakes, so the app can show that message.
+    """
+    try:
+        data = load_data(path)
+    except FileNotFoundError as error:
+        raise ValueError(f"Could not find the reaction data file: {path}") from error
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{path} is not valid JSON (line {error.lineno}: {error.msg})") from error
+
+    errors = validate_data(data)
+    if errors:
+        raise ValueError("The reaction data has mistakes:\n" + "\n".join(f"- {e}" for e in errors))
+    return data

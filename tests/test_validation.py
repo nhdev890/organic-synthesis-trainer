@@ -1,8 +1,11 @@
 """Tests for the reaction data checks in trainer/validation.py."""
 
 import copy
+import json
 
-from trainer.data_loader import load_data
+import pytest
+
+from trainer.data_loader import load_data, load_valid_data
 from trainer.validation import validate_data
 
 GOOD_DATA = {
@@ -82,3 +85,31 @@ def test_missing_list_is_reported():
     data = make_data()
     del data["extra_reactions"]
     assert validate_data(data) == ["Top level: 'extra_reactions' should be a list"]
+
+
+# ---- load_valid_data: the checks the app runs at start-up -------------------
+
+
+def test_load_valid_data_accepts_the_real_file():
+    assert load_valid_data()["reactions"]
+
+
+def test_missing_data_file_gives_a_clear_error(tmp_path):
+    with pytest.raises(ValueError, match="Could not find"):
+        load_valid_data(tmp_path / "missing.json")
+
+
+def test_broken_json_gives_a_clear_error(tmp_path):
+    path = tmp_path / "broken.json"
+    path.write_text('{"nodes": [', encoding="utf-8")
+    with pytest.raises(ValueError, match="not valid JSON"):
+        load_valid_data(path)
+
+
+def test_data_with_mistakes_lists_them(tmp_path):
+    data = make_data()
+    data["reactions"][0]["to"] = "zzz"
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown node 'zzz'"):
+        load_valid_data(path)

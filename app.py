@@ -10,7 +10,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from trainer.data_loader import build_graph, load_data, node_names, reactions_by_id
+from trainer.data_loader import build_graph, load_valid_data, node_names, reactions_by_id
 from trainer.mastery import MAX_BOX, choose_reaction, get_record, is_weak, new_progress, record_answer
 from trainer.progress_report import overall_mastery, reaction_rows, type_rows
 from trainer.quiz import QUESTION_PARTS, is_fully_correct, make_question, mark_question
@@ -35,8 +35,8 @@ st.set_page_config(page_title="Organic Synthesis Trainer", page_icon="⚗️")
 
 @st.cache_data
 def get_data():
-    """Load the reaction data once and reuse it on every rerun."""
-    return load_data()
+    """Load and check the reaction data once, then reuse it on every rerun."""
+    return load_valid_data()
 
 
 @st.cache_data
@@ -45,7 +45,12 @@ def get_route_pairs():
     return all_route_pairs(build_graph(get_data()))
 
 
-DATA = get_data()
+try:
+    DATA = get_data()
+except ValueError as error:
+    st.error(f"The app can't start because of a problem with the reaction data.\n\n{error}")
+    st.stop()
+
 GRAPH = build_graph(DATA)
 NAMES = node_names(DATA)
 REACTIONS = reactions_by_id(DATA)
@@ -94,19 +99,23 @@ def save_answer(reaction_id, correct):
             st.warning(f"Could not save progress to {path}: {error}")
 
 
-def load_uploaded_progress(uploaded):
-    """Replace progress with an uploaded file (only once per file)."""
-    if uploaded is None or st.session_state.get("loaded_upload") == uploaded.file_id:
-        return
-    st.session_state.loaded_upload = uploaded.file_id
+def load_uploaded_progress():
+    """Replace progress with the file just uploaded.
+
+    This is a callback: Streamlit runs it as soon as a file is chosen, before
+    the rest of the page is drawn, so every tab sees the loaded progress.
+    """
+    uploaded = st.session_state.progress_upload
+    if uploaded is None:
+        return  # The file was removed from the uploader; keep current progress.
     try:
         text = uploaded.getvalue().decode("utf-8")
         progress = remove_unknown_reactions(progress_from_json(text), REACTIONS)
     except (UnicodeDecodeError, ValueError) as error:
-        st.sidebar.error(f"Could not load that file: {error}")
+        st.session_state.upload_message = ("error", f"Could not load that file: {error}")
         return
     st.session_state.progress = progress
-    st.sidebar.success("Progress loaded.")
+    st.session_state.upload_message = ("success", "Progress loaded.")
 
 
 def reset_progress():
@@ -125,8 +134,16 @@ def progress_sidebar():
         "Download progress", progress_to_json(progress),
         file_name="progress.json", mime="application/json",
     )
-    uploaded = st.sidebar.file_uploader("Load a progress file", type="json")
-    load_uploaded_progress(uploaded)
+    st.sidebar.file_uploader(
+        "Load a progress file", type="json", key="progress_upload", on_change=load_uploaded_progress,
+    )
+    # Show the result of the last upload once, then forget it.
+    if "upload_message" in st.session_state:
+        kind, message = st.session_state.pop("upload_message")
+        if kind == "error":
+            st.sidebar.error(message)
+        else:
+            st.sidebar.success(message)
 
     path = auto_save_path()
     if path:
@@ -273,7 +290,9 @@ def show_route_step(number, step):
     """Show one marked step of the user's route."""
     reaction = step["reaction"]
     if step["correct"]:
-        st.markdown(f"✅ Step {number}: {NAMES[step['from']]} → {NAMES[reaction['to']]} using {reaction['reagents']}")
+        st.markdown(
+            f"✅ Step {number}: {NAMES[step['from']]} → {NAMES[reaction['to']]} using {reaction['reagents']}"
+        )
         return
     if step["node_ok"]:
         st.markdown(
