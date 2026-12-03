@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Your saved progress (personal, not part of the code)
+progress.json
+
+# Reference material stays out of the repo
+*.pdf
+*.png
+!docs/*.png
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
