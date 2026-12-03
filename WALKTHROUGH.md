@@ -167,7 +167,7 @@ reaction I need to practise. From the remaining pairs I choose one at random,
 weighted by how weak the reactions on it are.
 
 **7. How did you test it?**
-With pytest, 82 tests. For BFS I built tiny graphs by hand where I know the
+With pytest, 83 tests. For BFS I built tiny graphs by hand where I know the
 answer: a shortcut versus a long way round, two routes of equal length, a loop,
 a one-way edge and an unreachable node. Then I tested real chemistry: alkene to
 ketone must go through a 2° alcohol. For the adaptive engine I pass in a seeded

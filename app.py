@@ -88,15 +88,20 @@ def start_progress():
     st.session_state.progress = progress
 
 
-def save_answer(reaction_id, correct):
-    """Record one answer and auto-save it if that is turned on."""
-    record_answer(st.session_state.progress, reaction_id, correct)
+def auto_save():
+    """Write progress to the auto-save file, if auto-save is turned on."""
     path = auto_save_path()
     if path:
         try:
             save_progress_file(st.session_state.progress, path)
         except OSError as error:
             st.warning(f"Could not save progress to {path}: {error}")
+
+
+def save_answer(reaction_id, correct):
+    """Record one answer and auto-save it if that is turned on."""
+    record_answer(st.session_state.progress, reaction_id, correct)
+    auto_save()
 
 
 def load_uploaded_progress():
@@ -116,10 +121,12 @@ def load_uploaded_progress():
         return
     st.session_state.progress = progress
     st.session_state.upload_message = ("success", "Progress loaded.")
+    auto_save()
 
 
 def reset_progress():
     st.session_state.progress = new_progress()
+    auto_save()
 
 
 def progress_sidebar():
@@ -225,7 +232,8 @@ def single_step_tab():
             )
         submitted = st.form_submit_button("Check answer", disabled=st.session_state.step_results is not None)
 
-    if submitted:
+    # Only mark once, even if the button is pressed twice quickly.
+    if submitted and st.session_state.step_results is None:
         results = mark_question(question, answers)
         st.session_state.step_results = results
         save_answer(question["reaction_id"], is_fully_correct(results))

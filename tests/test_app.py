@@ -94,3 +94,12 @@ def test_broken_auto_save_file_starts_fresh_with_a_warning(tmp_path, monkeypatch
     app = run_app()
     assert app.session_state.progress["questions_answered"] == 0
     assert any("starting fresh" in w.value for w in app.warning)
+
+
+def test_reset_is_auto_saved(tmp_path, monkeypatch):
+    path = tmp_path / "progress.json"
+    monkeypatch.setenv("TRAINER_PROGRESS_FILE", str(path))
+    app = run_app()
+    answer_step_question(app, correct=True)
+    next(b for b in app.button if b.label == "Reset progress").click().run()
+    assert '"questions_answered": 0' in path.read_text(encoding="utf-8")
