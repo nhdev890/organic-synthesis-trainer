@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {"id": "halogenoalkane", "name": "Halogenoalkane"},
+    {"id": "nitrile", "name": "Nitrile"}
+  ],
+  "reactions": [
+    {
+      "id": "halogenoalkane_to_nitrile",
+      "from": "halogenoalkane",
+      "to": "nitrile",
+      "name": "Substitution with cyanide",
+      "reagents": "KCN",
+      "conditions": "Warm, ethanol solvent",
+      "reaction_type": "Nucleophilic substitution",
+      "changes_chain_length": true,
+      "spec_ref": "3.3.3.1",
+      "needs_check": false,
+      "notes": "Adds one carbon to the chain."
+    }
+  ],
+  "extra_reactions": []
+}
